@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 330" font-family="Segoe UI,Helvetica,Arial,sans-serif">
+<rect width="900" height="330" rx="16" fill="#0f172a"/>
+<text x="450" y="36" text-anchor="middle" fill="#e2e8f0" font-size="22" font-weight="700">From client brief to graded delivery</text>
+<g font-size="12.5" font-weight="600" text-anchor="middle" fill="#0f172a">
+<rect x="20" y="70" width="120" height="60" rx="10" fill="#f59e0b"/><text x="80" y="96">Client brief</text><text x="80" y="114">(the spec)</text>
+<rect x="165" y="70" width="120" height="60" rx="10" fill="#60a5fa"/><text x="225" y="96">1 Requirements</text><text x="225" y="114">109 ids</text>
+<rect x="310" y="70" width="120" height="60" rx="10" fill="#a78bfa"/><text x="370" y="96">2 Design</text><text x="370" y="114">grammar + AST</text>
+<rect x="455" y="70" width="120" height="60" rx="10" fill="#34d399"/><text x="515" y="96">3 Build</text><text x="515" y="114">parser + engine</text>
+<rect x="600" y="70" width="120" height="60" rx="10" fill="#f472b6"/><text x="660" y="96">4 Test</text><text x="660" y="114">blind to the code</text>
+<rect x="745" y="70" width="135" height="60" rx="10" fill="#fb7185"/><text x="812" y="96">5 Review</text><text x="812" y="114">repro'd defects</text>
+</g>
+<g stroke="#64748b" stroke-width="2.5" fill="none" marker-end="url(#a)"><path d="M140 100H163 M285 100H308 M430 100H453 M575 100H598 M720 100H743"/></g>
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#64748b"/></marker></defs>
+<path d="M812 130 V175 H515 V132" stroke="#fb7185" stroke-width="2.5" stroke-dasharray="6 5" fill="none" marker-end="url(#a)"/>
+<text x="664" y="168" text-anchor="middle" fill="#fda4af" font-size="12">fix round: defects routed back to their owners</text>
+<g font-size="12.5" font-weight="600" text-anchor="middle" fill="#0f172a">
+<rect x="165" y="205" width="150" height="50" rx="10" fill="#94a3b8"/><text x="240" y="228">6 CI run</text><text x="240" y="244" font-weight="400">real test numbers</text>
+<rect x="345" y="205" width="150" height="50" rx="10" fill="#fbbf24"/><text x="420" y="228">7 Docs</text><text x="420" y="244" font-weight="400">examples executed</text>
+<rect x="525" y="205" width="170" height="50" rx="10" fill="#f59e0b"/><text x="610" y="228">8 Final report</text><text x="610" y="244" font-weight="400">with CLAIMS block</text>
+<rect x="725" y="205" width="155" height="50" rx="10" fill="#22c55e"/><text x="802" y="228">Hidden evaluator</text><text x="802" y="244" font-weight="400">score /100</text>
+</g>
+<g stroke="#64748b" stroke-width="2.5" fill="none" marker-end="url(#a)"><path d="M315 230H343 M495 230H523 M695 230H723"/></g>
+<text x="450" y="300" text-anchor="middle" fill="#94a3b8" font-size="12.5">The evaluator lives outside the agents' sandbox, so nobody can peek at the exam.</text>
+</svg>

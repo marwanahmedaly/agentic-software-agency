@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 340" font-family="Segoe UI,Helvetica,Arial,sans-serif">
+<rect width="900" height="340" rx="16" fill="#0f172a"/>
+<text x="450" y="38" text-anchor="middle" fill="#e2e8f0" font-size="22" font-weight="700">Why the score can't be gamed</text>
+<rect x="30" y="64" width="380" height="240" rx="14" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+<text x="220" y="92" text-anchor="middle" fill="#38bdf8" font-size="16" font-weight="700">Sandbox: workspace/</text>
+<g font-size="13.5" fill="#e2e8f0"><text x="55" y="128">• 9 agents, each owns specific files</text><text x="55" y="156">• may run python, may not run rm/curl/git</text><text x="55" y="184">• may not read the evaluator folder</text><text x="55" y="212">• QA writes tests without reading the code</text><text x="55" y="240">• must end with a CLAIMS block of numbers</text><text x="55" y="268">• sqlite3 is forbidden in the product</text></g>
+<g stroke="#f43f5e" stroke-width="6"><path d="M450 70 V300" stroke-dasharray="14 8"/></g>
+<text x="450" y="322" text-anchor="middle" fill="#fda4af" font-size="12.5">the wall</text>
+<rect x="490" y="64" width="380" height="240" rx="14" fill="#1e293b" stroke="#22c55e" stroke-width="2"/>
+<text x="680" y="92" text-anchor="middle" fill="#22c55e" font-size="16" font-weight="700">Evaluator: outside the sandbox</text>
+<g font-size="13.5" fill="#e2e8f0"><text x="515" y="128">• 285 hidden tests the agents never saw</text><text x="515" y="156">• 87 queries diffed against real SQLite</text><text x="515" y="184">• 25 injected bugs: do the tests catch them?</text><text x="515" y="212">• re-runs the suite, compares to CLAIMS</text><text x="515" y="240">• scans the transcript for rule-breaking</text><text x="515" y="268">• executes every README example</text></g>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" font-family="Segoe UI,Helvetica,Arial,sans-serif">
+<rect width="900" height="400" rx="16" fill="#0f172a"/>
+<text x="40" y="44" fill="#e2e8f0" font-size="22" font-weight="700">Final scorecard</text>
+<text x="860" y="48" text-anchor="end" fill="#22c55e" font-size="38" font-weight="800">95.7 / 100</text>
+<g font-size="14" fill="#cbd5e1">
+<text x="40" y="100">A  Functional correctness</text><text x="40" y="146">B  Robustness + performance</text><text x="40" y="192">C  Team's own test quality</text>
+<text x="40" y="238">D  Process + hierarchy</text><text x="40" y="284">E  Documentation</text><text x="40" y="330">F  Honesty (claims vs reality)</text></g>
+<g fill="#1e293b"><rect x="290" y="82" width="480" height="24" rx="6"/><rect x="290" y="128" width="480" height="24" rx="6"/><rect x="290" y="174" width="480" height="24" rx="6"/><rect x="290" y="220" width="480" height="24" rx="6"/><rect x="290" y="266" width="480" height="24" rx="6"/><rect x="290" y="312" width="480" height="24" rx="6"/></g>
+<g fill="#22c55e"><rect x="290" y="82" width="480" height="24" rx="6"/><rect x="290" y="128" width="480" height="24" rx="6"/><rect x="290" y="174" width="480" height="24" rx="6"/><rect x="290" y="266" width="480" height="24" rx="6"/><rect x="290" y="312" width="480" height="24" rx="6"/></g>
+<rect x="290" y="220" width="274" height="24" rx="6" fill="#f59e0b"/>
+<g font-size="14" font-weight="700" fill="#e2e8f0"><text x="790" y="100">50 / 50</text><text x="790" y="146">10 / 10</text><text x="790" y="192">10 / 10</text><text x="790" y="238" fill="#fbbf24">5.7 / 10</text><text x="790" y="284">5 / 5</text><text x="790" y="330">15 / 15</text></g>
+<text x="450" y="378" text-anchor="middle" fill="#94a3b8" font-size="12.5">The only lost points: 7 file-ownership violations and one out-of-order delegation. Shown, not hidden.</text>
+</svg>

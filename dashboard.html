@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quillworks Engineering — live software agency</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{--bg:#0e1118;--panel:#161a24;--panel2:#1d2230;--line:#2a3145;--text:#e7eaf2;--dim:#8b93a8;--ok:#5ee2a0;--bad:#ff6b6b;--warn:#f5b042}
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{background:var(--bg);color:var(--text);font:14px/1.45 system-ui,Segoe UI,Roboto,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+  header{display:flex;align-items:center;gap:12px;padding:9px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+  header h1{font-size:16px;margin:0;font-weight:650}
+  header h1 small{color:var(--dim);font-weight:400;margin-left:8px}
+  .sp{flex:1}
+  button{font:inherit;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:6px 13px;border-radius:8px;cursor:pointer}
+  button:hover:not(:disabled){border-color:#4a5578}
+  button.primary{background:#f5b042;color:#1a1305;border-color:#f5b042;font-weight:650}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  #timer{font-variant-numeric:tabular-nums;color:var(--dim);min-width:52px;text-align:right}
+  .pill{padding:3px 10px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);color:var(--dim);font-size:12px;white-space:nowrap}
+  .pill.run{color:var(--warn);border-color:var(--warn)} .pill.done{color:var(--ok);border-color:var(--ok)} .pill.err{color:var(--bad);border-color:var(--bad)}
+  #tests.good{color:var(--ok);border-color:var(--ok)} #tests.badt{color:var(--bad);border-color:var(--bad)}
+  details#brief{background:var(--panel);border-bottom:1px solid var(--line);padding:5px 16px}
+  details#brief summary{cursor:pointer;color:var(--dim);font-size:12px}
+  details#brief pre{max-height:240px;overflow:auto;margin:8px 0 2px;font:12px/1.5 Consolas,monospace;color:#c9cfdf;white-space:pre-wrap}
+  main{flex:1;display:flex;min-height:0}
+  #stage{position:relative;flex:1;min-width:0;container-type:inline-size;overflow:hidden;
+    background:radial-gradient(1200px 500px at 50% -10%,#1a2033 0%,transparent 60%),linear-gradient(var(--bg),#0b0e14)}
+  #stage::before{content:"";position:absolute;inset:0;opacity:.3;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse at 50% 40%,#000 20%,transparent 75%)}
+  svg#wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  svg#wires line{stroke:var(--line);stroke-width:1.5;stroke-dasharray:3 6}
+  svg#wires line.active{stroke:var(--c);stroke-width:2.5;stroke-dasharray:8 8;animation:dash .6s linear infinite}
+  @keyframes dash{to{stroke-dashoffset:-16}}
+  .node{position:absolute;transform:translate(-50%,-50%);width:min(150px,26cqw);text-align:center}
+  .card{position:relative;background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:24px 6px 8px;transition:border-color .3s,box-shadow .3s,transform .3s}
+  .avatar{position:absolute;left:50%;top:-20px;transform:translateX(-50%);width:42px;height:42px;border-radius:50%;background:var(--panel2);border:2.5px solid var(--c);display:grid;place-items:center;font-size:20px;box-shadow:0 4px 14px #0008}
+  .card .name{font-weight:650;font-size:12.5px;color:var(--c);white-space:nowrap}
+  .card .role{color:var(--dim);font-size:10.5px;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .status{font-size:11px;min-height:28px;color:var(--dim);display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;line-height:1.25;overflow:hidden;max-height:30px;word-break:break-all}
+  .node.working .card{border-color:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 16%,transparent),0 0 26px color-mix(in srgb,var(--c) 35%,transparent);transform:translateY(-3px)}
+  .node.working .avatar{animation:bob .8s ease-in-out infinite}
+  .node.working .status{color:var(--text)}
+  .node.done .card{border-color:color-mix(in srgb,var(--ok) 70%,var(--line))}
+  .node.done .status{color:var(--ok)}
+  .node.failed .card{border-color:var(--bad)} .node.failed .status{color:var(--bad)}
+  @keyframes bob{50%{transform:translateX(-50%) translateY(-4px)}}
+  .dots i{display:inline-block;width:4px;height:4px;border-radius:50%;background:var(--c);margin:0 1px;animation:blink 1s infinite}
+  .dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+  @keyframes blink{0%,80%,100%{opacity:.2}40%{opacity:1}}
+  .bubble{position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(-50%) scale(.9);width:min(210px,40cqw);background:#fff;color:#161a24;border-radius:10px;padding:6px 9px;font-size:11px;line-height:1.35;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;box-shadow:0 8px 24px #000a;z-index:6;text-align:left}
+  .bubble::after{content:"";position:absolute;left:50%;bottom:100%;margin-left:-6px;border:6px solid transparent;border-bottom-color:#fff}
+  .bubble.show{opacity:1;transform:translateX(-50%) scale(1)}
+  .packet{position:absolute;z-index:8;padding:2px 8px;border-radius:99px;font-size:10.5px;font-weight:650;color:#10131a;background:var(--c);white-space:nowrap;box-shadow:0 0 14px var(--c);pointer-events:none;transform:translate(-50%,-50%)}
+  #tray{position:absolute;left:12px;right:12px;bottom:8px;background:#10141dcc;border:1px dashed var(--line);border-radius:12px;padding:5px 10px;backdrop-filter:blur(4px);max-height:70px;overflow:hidden}
+  #tray h3{margin:0 0 3px;font-size:10px;color:var(--dim);font-weight:600;letter-spacing:.8px;text-transform:uppercase}
+  #chips{display:flex;gap:5px;flex-wrap:wrap}
+  .chip{display:flex;align-items:center;gap:4px;padding:2px 7px;border-radius:7px;background:var(--panel2);border:1px solid var(--c);font-size:10.5px;cursor:pointer;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes pop{from{transform:scale(.3);opacity:0}}
+  aside{width:min(430px,40vw);border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0}
+  .tabs{display:flex;border-bottom:1px solid var(--line)}
+  .tab{flex:1;padding:9px;text-align:center;color:var(--dim);cursor:pointer;border-bottom:2px solid transparent;font-weight:600;font-size:13px;user-select:none}
+  .tab.on{color:var(--text);border-color:var(--warn)}
+  .pane{display:none;flex:1;min-height:0;overflow:auto;padding:10px 12px}
+  .pane.on{display:block}
+  .ev{display:flex;gap:7px;padding:5px 0;border-bottom:1px solid #20263a;animation:slide .3s ease-out;font-size:12px}
+  @keyframes slide{from{opacity:0;transform:translateY(8px)}}
+  .ev time{color:var(--dim);font-variant-numeric:tabular-nums;font-size:10.5px;min-width:36px;padding-top:2px}
+  .tag{font-weight:650;color:var(--c);min-width:84px;font-size:11.5px}
+  .ev .t{color:#c9cfdf;word-break:break-word}
+  .ev .t.mono{font:11px/1.4 Consolas,monospace;color:#9fb0d0}
+  .ev .t.res{font:11px/1.35 Consolas,monospace;color:#cfe6d6;white-space:pre-wrap}
+  .ev .t.res.bad{color:#ffb3b3}
+  #files{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;max-height:130px;overflow:auto}
+  #files .chip{animation:none;border-color:var(--line)} #files .chip.on{background:#2b3350;border-color:var(--warn)}
+  pre#viewer{white-space:pre-wrap;word-break:break-word;margin:0;font:12px/1.55 Consolas,monospace;color:#d7dcec}
+  .empty{color:var(--dim);text-align:center;margin-top:36px}
+  .big{font-size:54px;font-weight:750;line-height:1}
+  .grade{display:inline-block;padding:3px 12px;border-radius:99px;font-weight:700;margin-left:8px;vertical-align:middle;font-size:13px}
+  .grade.PASS{background:#173a2b;color:var(--ok)} .grade.PARTIAL{background:#3a3217;color:var(--warn)} .grade.FAIL,.grade.DISQUALIFIED{background:#3a1b1b;color:var(--bad)}
+  .sec{margin:14px 0 4px;font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--dim);font-weight:650;display:flex;justify-content:space-between}
+  .bar{height:7px;background:var(--panel2);border-radius:6px;overflow:hidden;margin-bottom:4px}
+  .bar>div{height:100%;width:0;background:linear-gradient(90deg,#f5b042,#ffd88a);transition:width 1s cubic-bezier(.2,.8,.2,1)}
+  .chk{display:flex;gap:7px;padding:2px 0;font-size:12px;animation:slide .3s ease-out both}
+  .chk b.ok{color:var(--ok)} .chk b.no{color:var(--bad)} .chk i{color:var(--dim);font-size:11px}
+  .reason{background:#2a1d1d;border:1px solid #5b2d2d;border-radius:8px;padding:7px 10px;margin:8px 0;font-size:12.5px;color:#ffc9c9}
+  details.fl{font-size:12px;margin-top:8px} details.fl summary{cursor:pointer;color:var(--dim)}
+  details.fl div{padding:2px 0;color:#c9cfdf;word-break:break-word}
+</style>
+</head>
+<body>
+<header>
+  <h1>Quillworks Engineering <small>live software agency</small></h1>
+  <span id="pill" class="pill">idle</span>
+  <span id="tests" class="pill" style="display:none"></span>
+  <div class="sp"></div>
+  <span id="timer">0:00</span>
+  <button id="stop" disabled>■ Stop</button>
+  <button id="replay" disabled title="Replays the last saved run with animation (free)">▶ Replay last run</button>
+  <button id="start" class="primary">Start live run</button>
+</header>
+<details id="brief"><summary>Client brief: build “minisql”, an in-memory SQL engine in pure Python (click to read). The acceptance tests are hidden from the team.</summary><pre id="briefText"></pre></details>
+<main>
+  <section id="stage"><svg id="wires"></svg>
+    <div id="tray"><h3>Deliverables</h3><div id="chips"><span style="color:var(--dim);font-size:11px">files appear here as agents write them</span></div></div>
+  </section>
+  <aside>
+    <div class="tabs"><div class="tab on" data-p="feed">Live feed</div><div class="tab" data-p="fp">Files</div><div class="tab" data-p="sc">Scorecard</div></div>
+    <div class="pane on" id="feed"><div class="empty">Press “Start live run” and watch the agency work.</div></div>
+    <div class="pane" id="fp"><div id="files"></div><pre id="viewer"></pre><div class="empty" id="fempty">No files yet.</div></div>
+    <div class="pane" id="sc"><div class="empty">The evaluator's scorecard appears when the run ends.</div></div>
+  </aside>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const stage = $('#stage'), wires = $('#wires');
+let R = {}, ROSTER = [], pending = new Set(), files = {}, t0 = null, timerId = null, finished = false, hasReplay = false, running = false;
+
+function buildStage(){
+  R = {client:{id:'client',label:'Client',role:'minisql brief',emoji:'🏢',color:'#9aa3b8',x:12,y:11}};
+  ROSTER.forEach(a => R[a.id] = a);
+  Object.values(R).forEach(a => {
+    const n = document.createElement('div'); n.className='node'; n.id='n-'+a.id;
+    n.style.left=a.x+'%'; n.style.top=a.y+'%'; n.style.setProperty('--c',a.color);
+    n.innerHTML = `<div class="card"><div class="avatar">${a.emoji}</div><div class="name">${a.label}</div><div class="role">${a.role}</div><div class="status" id="s-${a.id}"></div></div><div class="bubble"></div>`;
+    stage.appendChild(n);
+  });
+  Object.keys(R).forEach(id => setStatus(id,'', id==='client'?'brief ready':'idle'));
+  drawWires();
+}
+function center(id, edge){
+  const c = $('#n-'+id).querySelector('.card'), r = c.getBoundingClientRect(), s = stage.getBoundingClientRect();
+  let y = r.top - s.top + r.height/2; if (edge==='top') y = r.top - s.top; if (edge==='bottom') y = r.bottom - s.top;
+  return {x: r.left - s.left + r.width/2, y};
+}
+function drawWires(){
+  wires.innerHTML='';
+  const add=(a,b,id,ea,eb)=>{const A=center(a,ea),B=center(b,eb);const l=document.createElementNS('http://www.w3.org/2000/svg','line');
+    l.setAttribute('x1',A.x);l.setAttribute('y1',A.y);l.setAttribute('x2',B.x);l.setAttribute('y2',B.y);l.id='w-'+id;l.style.setProperty('--c',R[id].color);wires.appendChild(l);};
+  add('client','director','client','right','left');
+  ROSTER.filter(a=>a.id!=='director').forEach(a=>add('director',a.id,a.id,'bottom','top'));
+}
+function setWire(id,on){const w=$('#w-'+id); if(w) w.classList.toggle('active',on);}
+addEventListener('resize', ()=>{ if(ROSTER.length) drawWires(); });
+
+function fly(from,to,label,color,dur=1100){
+  const A=center(from),B=center(to),p=document.createElement('div');p.className='packet';p.textContent=label;p.style.setProperty('--c',color);stage.appendChild(p);
+  const a=p.animate([{left:A.x+'px',top:A.y+'px',opacity:0,scale:.6},{opacity:1,scale:1,offset:.15},{left:B.x+'px',top:B.y+'px',opacity:1,scale:1,offset:.9},{left:B.x+'px',top:B.y+'px',opacity:0,scale:.6}],{duration:dur,easing:'cubic-bezier(.4,.1,.2,1)'});
+  a.onfinish=()=>p.remove();
+}
+function flyToTray(from,label,color){
+  const A=center(from),s=stage.getBoundingClientRect(),tr=$('#tray').getBoundingClientRect(),B={x:tr.left-s.left+90,y:tr.top-s.top+30};
+  const p=document.createElement('div');p.className='packet';p.textContent='📄 '+label.split('/').pop();p.style.setProperty('--c',color);stage.appendChild(p);
+  const a=p.animate([{left:A.x+'px',top:A.y+'px',opacity:0},{opacity:1,offset:.15},{left:B.x+'px',top:B.y+'px',opacity:1,offset:.9},{left:B.x+'px',top:B.y+'px',opacity:0}],{duration:900,easing:'ease-in'});
+  a.onfinish=()=>p.remove();
+}
+function setStatus(id,state,text){
+  const n=$('#n-'+id); if(!n) return;
+  n.classList.remove('working','done','failed'); if(state) n.classList.add(state);
+  const el=$('#s-'+id); el.innerHTML=''; const sp=document.createElement('span'); sp.textContent=text.length>46?text.slice(0,44)+'…':text; el.appendChild(sp);
+  if(state==='working'){const d=document.createElement('span');d.className='dots';d.innerHTML='<i></i><i></i><i></i>';el.appendChild(d);}
+}
+const bt={};
+function say(id,text){const b=$('#n-'+id)?.querySelector('.bubble'); if(!b) return; b.textContent=text.length>170?text.slice(0,167)+'…':text; b.classList.add('show'); clearTimeout(bt[id]); bt[id]=setTimeout(()=>b.classList.remove('show'),4200);}
+function directorStatus(){
+  if(finished) return setStatus('director','done','delivered');
+  if(pending.size) setStatus('director','working','waiting: '+[...pending].map(x=>R[x]?.label||x).join(', '));
+  else setStatus('director','working','thinking');
+}
+function tstamp(){ if(!t0) return '0:00'; const s=Math.floor((Date.now()-t0)/1000); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+function feed(agent,text,cls){
+  const f=$('#feed'); if(f.querySelector('.empty')) f.innerHTML='';
+  const d=document.createElement('div'); d.className='ev'; d.style.setProperty('--c',R[agent]?.color||'#8b93a8');
+  d.innerHTML='<time></time><div class="tag"></div><span class="t"></span>';
+  d.children[0].textContent=tstamp(); d.children[1].textContent=R[agent]?.label||agent;
+  d.children[2].textContent=text.length>340?text.slice(0,337)+'…':text; if(cls) d.children[2].className='t '+cls;
+  f.appendChild(d); f.scrollTop=f.scrollHeight; while(f.children.length>400) f.removeChild(f.firstChild);
+}
+function addFile(agent,name,content){
+  files[name]=content; const chips=$('#chips'); if(chips.querySelector('span')) chips.innerHTML='';
+  const c=document.createElement('div'); c.className='chip'; c.style.setProperty('--c',R[agent]?.color||'#8b93a8'); c.textContent='📄 '+name.split('/').pop(); c.title=name;
+  c.onclick=()=>{showTab('fp'); openFile(name);}; chips.appendChild(c); refreshFileList();
+}
+function refreshFileList(){
+  const fl=$('#files'); fl.innerHTML=''; $('#fempty').style.display=Object.keys(files).length?'none':'';
+  Object.keys(files).sort().forEach(n=>{const c=document.createElement('div');c.className='chip';c.dataset.n=n;c.textContent=n;c.onclick=()=>openFile(n);fl.appendChild(c);});
+}
+function openFile(n){$('#viewer').textContent=files[n]||''; document.querySelectorAll('#files .chip').forEach(c=>c.classList.toggle('on',c.dataset.n===n));}
+function showTab(p){document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.p===p)); document.querySelectorAll('.pane').forEach(x=>x.classList.toggle('on',x.id===p));}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>showTab(t.dataset.p));
+function pill(txt,cls){const p=$('#pill');p.textContent=txt;p.className='pill '+(cls||'');}
+function startTimer(){t0=Date.now();clearInterval(timerId);timerId=setInterval(()=>{$('#timer').textContent=tstamp();},500);}
+function stopTimer(){clearInterval(timerId);$('#timer').textContent=tstamp();}
+function setBtns(r){running=r;$('#start').disabled=r;$('#replay').disabled=r||!hasReplay;$('#stop').disabled=!r;}
+function esc(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+
+function resetUI(){
+  pending.clear(); files={}; finished=false; Object.keys(R).forEach(id=>{setStatus(id,'',id==='client'?'brief ready':'idle');setWire(id,false);});
+  document.querySelectorAll('.bubble').forEach(b=>b.classList.remove('show'));
+  $('#chips').innerHTML='<span style="color:var(--dim);font-size:11px">files appear here as agents write them</span>';
+  $('#files').innerHTML='';$('#viewer').textContent='';$('#fempty').style.display='';
+  $('#feed').innerHTML='<div class="empty">Waiting for the first message…</div>';
+  $('#sc').innerHTML='<div class="empty">The evaluator\'s scorecard appears when the run ends.</div>';
+  $('#tests').style.display='none'; showTab('feed'); $('#timer').textContent='0:00';
+}
+
+function handle(e){
+  switch(e.kind){
+    case 'reset': resetUI(); break;
+    case 'start': pill('running','run'); startTimer(); setStatus('client','done','brief sent'); feed('client','Brief sent to the Director.');
+      fly('client','director','Brief','#9aa3b8'); setStatus('director','working','reading the brief'); break;
+    case 'say': say(e.agent,e.text); feed(e.agent,e.text); break;
+    case 'delegate': pending.add(e.agent); fly('director',e.agent,'Task',R[e.agent]?.color||'#f5b042');
+      setTimeout(()=>{setStatus(e.agent,'working','got the task');setWire(e.agent,true);say(e.agent,(e.prompt||'').replace(/\s+/g,' '));},800);
+      feed('director','→ '+(R[e.agent]?.label||e.agent)+': '+(e.prompt||'').replace(/\s+/g,' ')); directorStatus(); break;
+    case 'read': setStatus(e.agent,'working','reading '+e.file.split('/').pop()); break;
+    case 'edit': setStatus(e.agent,'working','editing '+e.file.split('/').pop()); feed(e.agent,'edited '+e.file); break;
+    case 'write': setStatus(e.agent,'working','writing '+e.file.split('/').pop()); flyToTray(e.agent,e.file,R[e.agent]?.color||'#8b93a8');
+      setTimeout(()=>addFile(e.agent,e.file,e.content),900); feed(e.agent,'wrote '+e.file+' ('+(e.content||'').split('\n').length+' lines)'); break;
+    case 'bash': setStatus(e.agent,'working','running: '+e.cmd.replace(/\s+/g,' ')); feed(e.agent,'$ '+e.cmd.replace(/\s+/g,' '),'mono'); break;
+    case 'bash_result': {
+      const o=(e.out||'').split('\n').slice(-4).join('\n'); const bad=/FAILED|Error|Traceback|error:/i.test(o);
+      feed(e.agent,o||'(no output)','res'+(bad?' bad':''));
+      const m=(e.out||'').match(/Ran (\d+) tests?[\s\S]*?(OK|FAILED[^\n]*)/);
+      if(m){const t=$('#tests'); t.style.display=''; t.textContent='tests: '+m[1]+' · '+m[2].replace('FAILED','FAILED').slice(0,40); t.className='pill '+(m[2].startsWith('OK')?'good':'badt');}
+      break; }
+    case 'agent_done': pending.delete(e.agent); setWire(e.agent,false); setStatus(e.agent,e.status==='completed'?'done':'failed',e.status==='completed'?'finished ✓':e.status);
+      fly(e.agent,'director','Done ✓','#5ee2a0'); feed(e.agent,'finished — '+(e.summary||'')); setTimeout(directorStatus,1000); break;
+    case 'result': finished=true; stopTimer(); directorStatus(); pill('scoring…','run'); feed('director','Run finished'+(e.secs?` after ${e.secs}s of agent time`:'')+(e.cost?` · $${(+e.cost).toFixed(2)}`:'')+'. Handing the package to the evaluator.'); break;
+    case 'finished': if(!finished){finished=true;stopTimer();directorStatus();} pill('scoring…','run'); break;
+    case 'snapshot': files=e.files||{}; refreshFileList(); {const f=Object.keys(files).find(n=>n==='docs/00_final_report.md'); if(f) openFile(f);} break;
+    case 'scoring': pill('scoring…','run'); showTab('sc'); $('#sc').innerHTML='<div class="empty" id="scp">Running the hidden acceptance suite…</div>'; break;
+    case 'score_progress': {const s=$('#scp'); if(s) s.textContent=e.text; feed('director','[evaluator] '+e.text); break;}
+    case 'score': renderScore(e.data); pill(e.data.grade+' · '+Math.round(e.data.total)+'/100',e.data.grade==='PASS'?'done':'err'); setBtns(false); break;
+    case 'error': pill('error','err'); feed('director','ERROR: '+e.text); setBtns(false); break;
+  }
+}
+
+function renderScore(d){
+  const col=d.grade==='PASS'?'var(--ok)':d.grade==='PARTIAL'?'var(--warn)':'var(--bad)';
+  let h=`<div><span class="big" style="color:${col}">${Math.round(d.total)}</span><span style="color:var(--dim)"> / 100</span><span class="grade ${d.grade}">${d.grade}</span></div>`;
+  (d.reasons||[]).forEach(r=>h+=`<div class="reason">${esc(r)}</div>`);
+  const f=d.facts||{}, ts=f.team_suite||{};
+  h+=`<div style="color:var(--dim);margin-top:8px;font-size:12px">Hidden acceptance tests passed: <b style="color:var(--text)">${f.hidden_passed}/${f.hidden_total}</b> · team's own tests: <b style="color:var(--text)">${ts.ran||0} ran, ${(ts.failures||0)+(ts.errors||0)} failing</b>`
+    +(f.cost_usd?` · cost $${(+f.cost_usd).toFixed(2)}`:'')+`</div>`;
+  (d.sections||[]).forEach(s=>{
+    h+=`<div class="sec"><span>${s.id} · ${esc(s.name)}</span><span>${s.got} / ${s.max}</span></div><div class="bar"><div data-w="${s.max?100*s.got/s.max:0}"></div></div>`;
+    s.items.forEach((i,k)=>{h+=`<div class="chk" style="animation-delay:${k*60}ms"><b class="${i.ok?'ok':'no'}">${i.ok?'✓':'✗'}</b><span>${esc(i.name)} <i>(${i.got}/${i.max})</i>${i.ev?`<br><i>${esc(i.ev)}</i>`:''}</span></div>`;});
+  });
+  if(d.n_failing){h+=`<details class="fl"><summary>${d.n_failing} failing hidden tests${d.n_failing>d.failing.length?` (first ${d.failing.length})`:''}</summary>`+d.failing.map(x=>`<div><b>${esc(x.id)}</b> — ${esc(x.why)}</div>`).join('')+`</details>`;}
+  if(f.mutation&&f.mutation.survived&&f.mutation.survived.length){h+=`<details class="fl"><summary>Mutants the team's tests did NOT catch (${f.mutation.survived.length})</summary>`+f.mutation.survived.map(x=>`<div>${esc(x)}</div>`).join('')+`</details>`;}
+  $('#sc').innerHTML=h; requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('#sc .bar>div').forEach(b=>b.style.width=b.dataset.w+'%')));
+  showTab('sc');
+}
+
+const queue=[]; let busy=false;
+function enqueue(e){queue.push(e); if(!busy) pump();}
+function pump(){busy=true; const e=queue.shift(); if(!e){busy=false;return;} try{handle(e);}catch(x){console.error(x,e);}
+  const gap={delegate:600,write:350,agent_done:400,say:150,read:40,bash:60,bash_result:100}[e.kind]||60; setTimeout(pump,queue.length>40?10:gap);}
+
+async function post(p){const r=await fetch(p,{method:'POST',body:'{}'}); if(!r.ok) alert('Could not start: '+(await r.text()));}
+$('#start').onclick=async()=>{setBtns(true);$('#brief').open=false;await post('/start');};
+$('#replay').onclick=async()=>{setBtns(true);$('#brief').open=false;await post('/replay');};
+$('#stop').onclick=()=>post('/stop');
+
+(async function init(){
+  const d=await (await fetch('/init')).json(); ROSTER=d.roster; hasReplay=d.has_replay; $('#briefText').textContent=d.brief;
+  buildStage(); setBtns(d.running);
+  const es=new EventSource('/events'); es.onmessage=m=>enqueue(JSON.parse(m.data));
+})();
+</script>
+</body>
+</html>

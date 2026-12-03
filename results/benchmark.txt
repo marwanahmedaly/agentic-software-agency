@@ -1,0 +1,8 @@
+scenario                                           limit      seconds
+INSERT 5,000 rows (one multi-row statement)        -            0.204
+2,000 single-row INSERT statements                 -            0.068
+WHERE scan, 5,000 rows                             < 2 s        0.010
+GROUP BY + AVG, 5,000 rows                         < 2 s        0.004
+ORDER BY on 5,000 rows                             -            0.007
+Equality join 1,000 x 1,000                        < 10 s       0.002
+Non-equality join 1,000 x 1,000 (nested loop)      -            0.931
